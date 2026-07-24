@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ito 数字くばり</title>
+<style>
+  :root{
+    --ink:#0e1230;
+    --paper:#f3efe4;
+    --thread:#e8534e;
+    --thread-deep:#b93630;
+    --indigo:#2a2f66;
+    --muted:#6a6f95;
+    --line:#d8d2c2;
+    --gold:#d9a441;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .wrap{
+    width:100%;
+    max-width:560px;
+    padding:32px 22px 60px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* header / thread motif */
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:6px;
+  }
+  .brand h1{
+    font-size:44px;
+    letter-spacing:-1px;
+    font-weight:800;
+    font-style:italic;
+    color:var(--paper);
+  }
+  .brand .jp{
+    font-size:15px;
+    color:var(--gold);
+    letter-spacing:4px;
+  }
+  .tagline{
+    color:var(--muted);
+    font-size:14px;
+    margin-bottom:26px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    padding-bottom:22px;
+  }
+
+  label{
+    display:block;
+    font-size:13px;
+    letter-spacing:1px;
+    color:var(--gold);
+    margin:22px 0 8px;
+    text-transform:uppercase;
+  }
+  input[type=number],input[type=text]{
+    width:100%;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:10px;
+    color:var(--paper);
+    font-size:18px;
+    padding:14px 16px;
+    font-family:inherit;
+  }
+  input:focus{outline:2px solid var(--thread);outline-offset:1px;border-color:transparent}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+  }
+  .deal{
+    width:100%;
+    margin-top:30px;
+    background:var(--thread);
+    color:#fff;
+    font-size:19px;
+    font-weight:700;
+    padding:17px;
+    letter-spacing:2px;
+    transition:background .15s;
+  }
+  .deal:hover{background:var(--thread-deep)}
+  .deal:active{transform:translateY(1px)}
+
+  /* link list */
+  .links{margin-top:34px;display:none}
+  .links.show{display:block}
+  .links h2{
+    font-size:14px;
+    letter-spacing:2px;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .links .sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+  .row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px 0;
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .pin{
+    width:34px;height:34px;flex:none;
+    border-radius:50%;
+    background:var(--indigo);
+    border:1px solid rgba(255,255,255,.14);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:15px;color:var(--paper);
+  }
+  .rowlabel{flex:1;font-size:15px}
+  .copy{
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.16);
+    color:var(--paper);
+    font-size:13px;
+    padding:9px 15px;
+    letter-spacing:1px;
+    transition:.15s;
+    white-space:nowrap;
+  }
+  .copy:hover{background:rgba(255,255,255,.14)}
+  .copy.done{background:var(--gold);color:var(--ink);border-color:transparent;font-weight:700}
+
+  .warn{
+    margin-top:28px;
+    font-size:12px;
+    color:var(--muted);
+    background:rgba(255,255,255,.03);
+    border-left:2px solid var(--thread);
+    padding:12px 14px;
+    border-radius:0 8px 8px 0;
+  }
+  .replay{
+    margin-top:22px;
+    background:transparent;
+    color:var(--muted);
+    border:1px solid rgba(255,255,255,.16);
+    padding:11px;
+    width:100%;
+    font-size:14px;
+    letter-spacing:1px;
+  }
+  .replay:hover{color:var(--paper);border-color:rgba(255,255,255,.3)}
+
+  /* ---- player view ---- */
+  .player{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:10px 0 40px;
+  }
+  .topic-chip{
+    font-size:13px;
+    letter-spacing:2px;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .topic-text{
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:44px;
+    max-width:420px;
+  }
+  .card-shell{
+    position:relative;
+    width:230px;height:320px;
+    border-radius:18px;
+    background:linear-gradient(160deg,#faf6ec,#e7e0cd);
+    color:var(--ink);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.6);
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(0,0,0,.08);
+  }
+  .card-shell::before,.card-shell::after{
+    content:"";position:absolute;
+    width:9px;height:9px;border-radius:50%;
+    background:var(--thread);
+  }
+  .card-shell::before{top:16px;left:16px}
+  .card-shell::after{bottom:16px;right:16px}
+  .num{
+    font-size:120px;
+    font-weight:800;
+    font-style:italic;
+    letter-spacing:-4px;
+  }
+  .card-note{
+    margin-top:30px;
+    font-size:14px;
+    color:var(--muted);
+    max-width:360px;
+  }
+  .reveal-btn{
+    margin-top:34px;
+    background:var(--thread);
+    color:#fff;
+    font-size:17px;
+    font-weight:700;
+    padding:15px 40px;
+    letter-spacing:2px;
+  }
+  .reveal-btn:hover{background:var(--thread-deep)}
+  .hidden{display:none}
+  .err{color:var(--thread);font-weight:700;font-size:18px;text-align:center;margin-top:40px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ---------- number obfuscation in URL ----------
+   Not cryptographic. Just stops the number being readable at a glance.
+   A determined player who decodes the URL can still read it. */
+function encode(num, topic){
+  const payload = JSON.stringify({n:num, t:topic||""});
+  // to base64 (unicode-safe)
+  const b64 = btoa(unescape(encodeURIComponent(payload)));
+  // light scramble: reverse + shift
+  return b64.split("").reverse().join("");
+}
+function decode(token){
+  try{
+    const b64 = token.split("").reverse().join("");
+    const payload = decodeURIComponent(escape(atob(b64)));
+    return JSON.parse(payload);
+  }catch(e){ return null; }
+}
+
+/* ---------- unique random numbers 1..100 ---------- */
+function deal(count){
+  const pool = [];
+  for(let i=1;i<=100;i++) pool.push(i);
+  // Fisher-Yates
+  for(let i=pool.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [pool[i],pool[j]] = [pool[j],pool[i]];
+  }
+  return pool.slice(0, count);
+}
+
+const app = document.getElementById("app");
+const params = new URLSearchParams(location.search);
+const token = params.get("c");
+
+/* ================= PLAYER VIEW ================= */
+if(token){
+  const data = decode(token);
+  if(!data || typeof data.n !== "number"){
+    app.innerHTML = '<div class="err">リンクが読み取れませんでした。<br>ホストに再発行してもらってください。</div>';
+  }else{
+    app.innerHTML = `
+      <div class="player">
+        ${data.t ? `<div class="topic-chip">お題</div><div class="topic-text">${escapeHtml(data.t)}</div>` : ""}
+        <div id="cardArea">
+          <button class="reveal-btn" id="revealBtn">数字を見る</button>
+          <div class="card-note">まわりに画面を見られていないか確認してから押してください。</div>
+        </div>
+      </div>`;
+    document.getElementById("revealBtn").addEventListener("click", ()=>{
+      document.getElementById("cardArea").innerHTML = `
+        <div class="card-shell"><div class="num">${data.n}</div></div>
+        <div class="card-note">これがあなたの数字です。他の人には言わず、お題に沿った表現で伝えましょう。</div>`;
+    });
+  }
+}
+
+/* ================= HOST VIEW ================= */
+else{
+  app.innerHTML = `
+    <div class="brand"><h1>ito</h1><span class="jp">イト・数字くばり</span></div>
+    <div class="tagline">人数とお題を決めて配ると、参加者ごとのリンクができます。各自のリンクだけに、その人の数字が入っています。</div>
+
+    <label for="count">参加人数</label>
+    <input type="number" id="count" min="2" max="100" value="4" inputmode="numeric">
+    <div class="hint">2〜100人。数字は1〜100から重複なしで配られます。</div>
+
+    <label for="topic">お題（任意）</label>
+    <input type="text" id="topic" placeholder="例：コンビニで買うとうれしいもの">
+    <div class="hint">空のままでもOK。入れると各参加者の画面にも表示されます。</div>
+
+    <button class="deal" id="dealBtn">配る</button>
+
+    <div class="links" id="linksBox">
+      <h2>参加者リンク</h2>
+      <div class="sub">各リンクをコピーして、ビデオ通話のチャットで本人にだけ渡してください。</div>
+      <div id="rows"></div>
+      <div class="warn">数字はリンクの中に軽く隠してあるだけで、URLを解析すれば読めてしまいます。仲間内で遊ぶ用の目隠しで、完全なカンニング防止ではありません。</div>
+      <button class="replay" id="againBtn">配り直す</button>
+    </div>`;
+
+  document.getElementById("dealBtn").addEventListener("click", ()=>{
+    let count = parseInt(document.getElementById("count").value, 10);
+    if(isNaN(count) || count < 2){ alert("人数は2人以上にしてください。"); return; }
+    if(count > 100){ alert("数字は100までなので、100人までです。"); return; }
+    const topic = document.getElementById("topic").value.trim();
+    const numbers = deal(count);
+
+    const rows = document.getElementById("rows");
+    rows.innerHTML = "";
+    numbers.forEach((n, i)=>{
+      const url = location.origin + location.pathname + "?c=" + encodeURIComponent(encode(n, topic));
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `
+        <div class="pin">${i+1}</div>
+        <div class="rowlabel">プレイヤー ${i+1} のリンク</div>
+        <button class="copy">コピー</button>`;
+      const btn = row.querySelector(".copy");
+      btn.addEventListener("click", ()=>{
+        navigator.clipboard.writeText(url).then(()=>{
+          btn.textContent = "コピー済み";
+          btn.classList.add("done");
+          setTimeout(()=>{ btn.textContent="コピー"; btn.classList.remove("done"); }, 1600);
+        }).catch(()=>{
+          // fallback
+          const ta=document.createElement("textarea");
+          ta.value=url;document.body.appendChild(ta);ta.select();
+          document.execCommand("copy");document.body.removeChild(ta);
+          btn.textContent="コピー済み";btn.classList.add("done");
+          setTimeout(()=>{btn.textContent="コピー";btn.classList.remove("done");},1600);
+        });
+      });
+      rows.appendChild(row);
+    });
+    document.getElementById("linksBox").classList.add("show");
+    document.getElementById("linksBox").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  document.getElementById("againBtn").addEventListener("click", ()=>{
+    document.getElementById("dealBtn").click();
+  });
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+</script>
+</body>
+</html>
